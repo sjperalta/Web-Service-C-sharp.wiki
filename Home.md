@@ -54,7 +54,7 @@
    - Monitoreo y logging de servicios en producción.
    - Mantenimiento y actualización de servicios.
 
-#### **Módulo 6: Casos Prácticos y Proyectos Finales**
+#### **Módulo 5: Casos Prácticos y Proyectos Finales**
 1. **Proyecto Integrador: Desarrollo de un Web Service Completo**
    - Definición del proyecto.
    - Planificación y diseño.
