@@ -1,12 +1,10 @@
 ### Temario del Curso de Web Services en C#
 
 #### **Módulo 1: Introducción a los Web Services**
-1. **Conceptos Básicos de Web Services**
+[1.](https://github.com/sjperalta/Web-Service-C-/wiki/M1-%E2%80%90-Conceptos-B%C3%A1sicos-de-Web-Services) **Conceptos Básicos de Web Services**
    - Definición y características.
    - Tipos de Web Services: SOAP y REST.
    - Ventajas y desventajas de utilizar Web Services.
-
-[Link](https://github.com/sjperalta/Web-Service-C-/wiki/M1-%E2%80%90-Conceptos-B%C3%A1sicos-de-Web-Services).
    
 2. **Arquitectura de Web Services**
    - Protocolo HTTP y HTTPS.
