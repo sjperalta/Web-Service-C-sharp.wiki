@@ -48,17 +48,23 @@ Este conjunto de conceptos proporciona una base sólida para entender qué son l
 
 
 
-```dotnet new web -o TodoApi
+```
+//comandos para crear una aplicacion .net core usando la consola de comandos.
+dotnet new web -o TodoApi
 cd TodoApi
 code -r ../TodoApi
 
+//comando usado para compilar y correr un programa en .net core
 dotnet run
 
+//instalado de certificado de seguridad
 dotnet dev-certs https --trust
 
+//instalar los nuget packages dela base de datos y la capa de entity framework
 dotnet add package Microsoft.EntityFrameworkCore.InMemory
 dotnet add package Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore
 
+//Crear el archivo Todo.cs
 public class Todo
 {
     public int Id { get; set; }
@@ -66,8 +72,8 @@ public class Todo
     public bool IsComplete { get; set; }
 }
 
-Create a file named TodoDb.cs with the following code:
-
+//Crear el archico todoDb.cs
+//modelo de la base de datos
 using Microsoft.EntityFrameworkCore;
 
 class TodoDb : DbContext
@@ -78,7 +84,11 @@ class TodoDb : DbContext
     public DbSet<Todo> Todos => Set<Todo>();
 }
 
+// Configuraciones del Program.cs
+//configuracion de base de datos
+builder.Services.AddDbContext<TodoDb>(opt => opt.UseInMemoryDatabase("TodoList"));
+builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-Program.cs
+//creacion del endpoint /todoitems
 app.MapGet("/todoitems", async (TodoDb db) =>
     await db.Todos.ToListAsync());```
