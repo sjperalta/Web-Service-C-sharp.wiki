@@ -48,35 +48,35 @@ Este conjunto de conceptos proporciona una base sólida para entender qué son l
 
 
 
-`dotnet new web -o TodoApi`
-`cd TodoApi`
-`code -r ../TodoApi`
+`dotnet new web -o TodoApi
+cd TodoApi
+code -r ../TodoApi
 
-`dotnet dev-certs https --trust`
+dotnet dev-certs https --trust
 
-`dotnet add package Microsoft.EntityFrameworkCore.InMemory`
-`dotnet add package Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore`
+dotnet add package Microsoft.EntityFrameworkCore.InMemory
+dotnet add package Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore
 
-`public class Todo`
-`{`
-    `public int Id { get; set; }`
-    `public string? Name { get; set; }`
-    `public bool IsComplete { get; set; }`
-`}`
+public class Todo
+{
+    public int Id { get; set; }
+    public string? Name { get; set; }
+    public bool IsComplete { get; set; }
+}
 
-`Create a file named TodoDb.cs with the following code:`
+Create a file named TodoDb.cs with the following code:
 
-`using Microsoft.EntityFrameworkCore;`
+using Microsoft.EntityFrameworkCore;
 
-`class TodoDb : DbContext`
-`{`
-    `public TodoDb(DbContextOptions<TodoDb> options)`
-        `: base(options) { }`
+class TodoDb : DbContext
+{
+    public TodoDb(DbContextOptions<TodoDb> options)
+        : base(options) { }
 
-    `public DbSet<Todo> Todos => Set<Todo>();`
-`}`
+    public DbSet<Todo> Todos => Set<Todo>();
+}
 
 
-`Program.cs`
-`app.MapGet("/todoitems", async (TodoDb db) =>`
-    `await db.Todos.ToListAsync());`
+Program.cs
+app.MapGet("/todoitems", async (TodoDb db) =>
+    await db.Todos.ToListAsync());`
