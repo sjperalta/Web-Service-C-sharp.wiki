@@ -48,7 +48,7 @@ Este conjunto de conceptos proporciona una base sólida para entender qué son l
 
 
 
-```
+```c#
 //comandos para crear una aplicacion .net core usando la consola de comandos.
 dotnet new web -o TodoApi
 cd TodoApi
@@ -91,4 +91,5 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 //creacion del endpoint /todoitems
 app.MapGet("/todoitems", async (TodoDb db) =>
-    await db.Todos.ToListAsync());```
+    await db.Todos.ToListAsync());
+```
