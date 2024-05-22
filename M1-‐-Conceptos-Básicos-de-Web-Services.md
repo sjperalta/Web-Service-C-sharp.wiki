@@ -45,3 +45,38 @@ Un Web Service es una aplicación que proporciona servicios a otras aplicaciones
 5. **Dependencias:** La disponibilidad y el rendimiento de un servicio pueden verse afectados por la red y la infraestructura subyacente.
 
 Este conjunto de conceptos proporciona una base sólida para entender qué son los Web Services, los tipos disponibles y sus ventajas y desventajas. Esta comprensión es esencial para cualquier desarrollador que busque implementar o consumir servicios web en sus aplicaciones.
+
+
+
+`dotnet new web -o TodoApi`
+`cd TodoApi`
+`code -r ../TodoApi`
+
+`dotnet dev-certs https --trust`
+
+`dotnet add package Microsoft.EntityFrameworkCore.InMemory`
+`dotnet add package Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore`
+
+`public class Todo`
+`{`
+    `public int Id { get; set; }`
+    `public string? Name { get; set; }`
+    `public bool IsComplete { get; set; }`
+`}`
+
+`Create a file named TodoDb.cs with the following code:`
+
+`using Microsoft.EntityFrameworkCore;`
+
+`class TodoDb : DbContext`
+`{`
+    `public TodoDb(DbContextOptions<TodoDb> options)`
+        `: base(options) { }`
+
+    `public DbSet<Todo> Todos => Set<Todo>();`
+`}`
+
+
+`Program.cs`
+`app.MapGet("/todoitems", async (TodoDb db) =>`
+    `await db.Todos.ToListAsync());`
