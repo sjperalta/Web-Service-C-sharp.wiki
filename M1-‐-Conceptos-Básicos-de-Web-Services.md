@@ -52,6 +52,8 @@ Este conjunto de conceptos proporciona una base sólida para entender qué son l
 cd TodoApi
 code -r ../TodoApi
 
+dotnet run
+
 dotnet dev-certs https --trust
 
 dotnet add package Microsoft.EntityFrameworkCore.InMemory
