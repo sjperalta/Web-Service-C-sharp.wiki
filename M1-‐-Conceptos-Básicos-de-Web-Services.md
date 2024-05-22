@@ -48,7 +48,7 @@ Este conjunto de conceptos proporciona una base sólida para entender qué son l
 
 
 
-`dotnet new web -o TodoApi
+```dotnet new web -o TodoApi
 cd TodoApi
 code -r ../TodoApi
 
@@ -79,4 +79,4 @@ class TodoDb : DbContext
 
 Program.cs
 app.MapGet("/todoitems", async (TodoDb db) =>
-    await db.Todos.ToListAsync());`
+    await db.Todos.ToListAsync());```
