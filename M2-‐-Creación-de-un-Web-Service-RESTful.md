@@ -139,3 +139,26 @@ app.MapControllers();
 
 app.Run();
 ```
+MVC:
+![image](https://github.com/sjperalta/Web-Service-C-/assets/122115892/53d13c87-515f-488f-82b4-761fa8668e18)
+
+### Generar automáticamente un controlador
+
+```
+dotnet add package Microsoft.VisualStudio.Web.CodeGeneration.Design
+dotnet add package Microsoft.EntityFrameworkCore.Design
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+dotnet add package Microsoft.EntityFrameworkCore.Tools
+dotnet tool uninstall -g dotnet-aspnet-codegenerator
+dotnet tool install -g dotnet-aspnet-codegenerator
+dotnet tool update -g dotnet-aspnet-codegenerator
+```
+
+Los comandos anteriores:
+
+- Agregan los paquetes NuGet necesarios para el scaffolding.
+- Instalan el motor de scaffolding (dotnet-aspnet-codegenerator) después de desinstalar cualquier versión anterior posible.
+
+```
+dotnet aspnet-codegenerator controller -name TodoItemsController -async -api -m TodoItem -dc TodoContext -outDir Controllers
+```
