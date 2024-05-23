@@ -79,7 +79,7 @@ En este tutorial, se creará una API web para administrar una lista de tareas.
 Su archivo Program.cs deberia de verse de la siguiente forma:
 ```
 using Microsoft.EntityFrameworkCore;
-using TodoApi.Models;
+using TodoApi.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
