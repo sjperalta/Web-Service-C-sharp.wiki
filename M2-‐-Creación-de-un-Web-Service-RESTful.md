@@ -45,7 +45,7 @@ En este tutorial, se creará una API web para administrar una lista de tareas.
 1. Cree una carpeta llamada `Models` y agregue un archivo `TodoItem.cs` con el siguiente contenido:
 
     ```csharp
-    namespace TodoApi.Models
+    namespace TodoApiRestfull.Models
     {
         public class TodoItem
         {
@@ -62,7 +62,7 @@ En este tutorial, se creará una API web para administrar una lista de tareas.
     using Microsoft.EntityFrameworkCore;
     using TodoApi.Models;
 
-    namespace TodoApi.Data
+    namespace TodoApiRestfull.Data
     {
         public class TodoContext : DbContext
         {
@@ -79,7 +79,7 @@ En este tutorial, se creará una API web para administrar una lista de tareas.
 Su archivo Program.cs deberia de verse de la siguiente forma:
 ```
 using Microsoft.EntityFrameworkCore;
-using TodoApi.Data;
+using TodoApiRestfull.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
