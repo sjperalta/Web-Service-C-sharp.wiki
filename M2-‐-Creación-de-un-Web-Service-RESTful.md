@@ -18,10 +18,10 @@ En este tutorial, se creará una API web para administrar una lista de tareas.
     - Ejecute los siguientes comandos:
 
       ```sh
-      dotnet new webapi -o TodoApi
-      cd TodoApi
+      dotnet new webapi -o TodoApiRestfull
+      cd TodoApiRestfull
       dotnet add package Microsoft.EntityFrameworkCore.InMemory
-      code -r ../TodoApi
+      code -r ../TodoApiRestfull
       ```
 
 2. **Confiar en el certificado de desarrollo HTTPS**:
