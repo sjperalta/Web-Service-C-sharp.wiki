@@ -108,6 +108,8 @@ app.Run();
 ```
 MVC es un acrónimo que significa Model-View-Controller (Modelo-Vista-Controlador). Es un patrón de diseño de software utilizado principalmente en el desarrollo de aplicaciones web. Este patrón separa una aplicación en tres componentes principales, lo que facilita la organización y gestión del código. Aquí están los componentes del patrón MVC:
 
+![image](https://github.com/sjperalta/Web-Service-C-/assets/122115892/53d13c87-515f-488f-82b4-761fa8668e18)
+
 Modelo (Model):
 
 Representa la lógica de la aplicación y maneja los datos que se transfieren entre la vista y el controlador. Es responsable de acceder a la base de datos, validar datos, y gestionar la lógica de negocio.
@@ -121,10 +123,6 @@ Controlador (Controller):
 Actúa como intermediario entre el modelo y la vista. Recibe las entradas del usuario a través de la vista, procesa esas entradas (a menudo invocando métodos en el modelo), y devuelve la vista apropiada para ser mostrada al usuario.
 
 El patrón MVC es popular porque promueve una separación clara de responsabilidades, lo que facilita la gestión y el mantenimiento del código. Cada componente tiene una responsabilidad específica y no se mezcla con las otras capas, lo que resulta en un código más limpio y modular.
-
-Para más información, puedes consultar los siguientes recursos:
-MVC:
-![image](https://github.com/sjperalta/Web-Service-C-/assets/122115892/53d13c87-515f-488f-82b4-761fa8668e18)
 
 ### Generar automáticamente un controlador
 
