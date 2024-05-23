@@ -130,6 +130,8 @@ El patrón MVC es popular porque promueve una separación clara de responsabilid
 ```
 dotnet add package Microsoft.VisualStudio.Web.CodeGeneration.Design
 dotnet add package Microsoft.EntityFrameworkCore.Design
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+dotnet add package Microsoft.EntityFrameworkCore.Tools
 dotnet tool install -g dotnet-aspnet-codegenerator
 ```
 
@@ -146,4 +148,14 @@ Los comandos anteriores:
 
 ```
 dotnet aspnet-codegenerator controller -name TodoItemsController -async -api -m TodoItem -dc TodoContext -outDir Controllers
+```
+
+Correr el proyecto:
+```
+dotnet run --launch-profile https
+```
+
+Resultado
+```
+https://localhost:7214/api/TodoItems
 ```
