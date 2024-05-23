@@ -1,136 +1,141 @@
-### Ejemplo: Creación de un Web Service RESTful
+### Crear un API web con ASP.NET Core
 
-#### **Configuración del Proyecto en Visual Studio**
+#### Introducción
 
-1. **Crear un Nuevo Proyecto:**
-   - Abre Visual Studio.
-   - Selecciona "Crear un nuevo proyecto".
-   - Elige "ASP.NET Core Web Application" y haz clic en "Siguiente".
-   - Nombra tu proyecto (por ejemplo, `MyRestfulService`) y selecciona la ubicación del proyecto. Haz clic en "Crear".
-   - En la siguiente pantalla, selecciona "API" y asegúrate de que ".NET Core" y "ASP.NET Core" estén seleccionados. Haz clic en "Crear".
+En este tutorial, se creará una API web para administrar una lista de tareas. 
 
-2. **Configurar el Proyecto:**
-   - Una vez creado el proyecto, Visual Studio generará una estructura básica para una API.
-   - El archivo `Startup.cs` y `Program.cs` son clave para la configuración inicial del proyecto.
+### Configuración del entorno
 
-#### **Implementación de un Servicio RESTful utilizando ASP.NET Core**
+#### Requisitos previos
+- Instale [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- Instale un editor de texto, como [Visual Studio Code](https://code.visualstudio.com/)
 
-1. **Crear el Modelo:**
-   - Crea una carpeta llamada `Models`.
-   - Añade una clase en la carpeta `Models` llamada `Product.cs`:
-     ```csharp
-     namespace MyRestfulService.Models
-     {
-         public class Product
-         {
-             public int Id { get; set; }
-             public string Name { get; set; }
-             public decimal Price { get; set; }
-         }
-     }
-     ```
+### Crear una API web
 
-2. **Crear el Controlador:**
-   - Crea una carpeta llamada `Controllers` (si no existe).
-   - Añade un controlador en la carpeta `Controllers` llamado `ProductsController.cs`:
-     ```csharp
-     using Microsoft.AspNetCore.Mvc;
-     using MyRestfulService.Models;
-     using System.Collections.Generic;
-     using System.Linq;
+1. **Crear una API web**:
+    - Abra la terminal integrada.
+    - Cambie de directorio (cd) a la carpeta que contendrá la carpeta del proyecto.
+    - Ejecute los siguientes comandos:
 
-     namespace MyRestfulService.Controllers
-     {
-         [Route("api/[controller]")]
-         [ApiController]
-         public class ProductsController : ControllerBase
-         {
-             private static List<Product> products = new List<Product>
-             {
-                 new Product { Id = 1, Name = "Product1", Price = 10.0M },
-                 new Product { Id = 2, Name = "Product2", Price = 20.0M },
-                 new Product { Id = 3, Name = "Product3", Price = 30.0M }
-             };
+      ```sh
+      dotnet new webapi -o TodoApi
+      cd TodoApi
+      dotnet add package Microsoft.EntityFrameworkCore.InMemory
+      code -r ../TodoApi
+      ```
 
-             // GET: api/products
-             [HttpGet]
-             public ActionResult<IEnumerable<Product>> GetProducts()
-             {
-                 return products;
-             }
+2. **Confiar en el certificado de desarrollo HTTPS**:
+    - Ejecute el siguiente comando:
 
-             // GET: api/products/1
-             [HttpGet("{id}")]
-             public ActionResult<Product> GetProduct(int id)
-             {
-                 var product = products.FirstOrDefault(p => p.Id == id);
-                 if (product == null)
-                 {
-                     return NotFound();
-                 }
-                 return product;
-             }
+      ```sh
+      dotnet dev-certs https --trust
+      ```
 
-             // POST: api/products
-             [HttpPost]
-             public ActionResult<Product> PostProduct(Product product)
-             {
-                 product.Id = products.Max(p => p.Id) + 1;
-                 products.Add(product);
-                 return CreatedAtAction(nameof(GetProduct), new { id = product.Id }, product);
-             }
+      > Nota: Este comando no funciona en Linux. Consulte la documentación de su distribución de Linux para confiar en un certificado.
 
-             // PUT: api/products/1
-             [HttpPut("{id}")]
-             public IActionResult PutProduct(int id, Product product)
-             {
-                 var existingProduct = products.FirstOrDefault(p => p.Id == id);
-                 if (existingProduct == null)
-                 {
-                     return NotFound();
-                 }
-                 existingProduct.Name = product.Name;
-                 existingProduct.Price = product.Price;
-                 return NoContent();
-             }
+3. **Ejecutar la aplicación**:
+    - Para iniciar la aplicación en el perfil https, ejecute:
 
-             // DELETE: api/products/1
-             [HttpDelete("{id}")]
-             public IActionResult DeleteProduct(int id)
-             {
-                 var product = products.FirstOrDefault(p => p.Id == id);
-                 if (product == null)
-                 {
-                     return NotFound();
-                 }
-                 products.Remove(product);
-                 return NoContent();
-             }
-         }
-     }
-     ```
+      ```sh
+      dotnet run --launch-profile https
+      ```
 
-#### **Configuración de Rutas y Controladores**
+### Crear el modelo de datos
 
-- En el controlador `ProductsController`, las rutas se configuran utilizando atributos como `[Route("api/[controller]")]` y `[HttpGet]`, `[HttpPost]`, `[HttpPut]`, `[HttpDelete]`.
-- Esto permite definir rutas como:
-  - `GET /api/products`
-  - `GET /api/products/{id}`
-  - `POST /api/products`
-  - `PUT /api/products/{id}`
-  - `DELETE /api/products/{id}`
+1. Cree una carpeta llamada `Models` y agregue un archivo `TodoItem.cs` con el siguiente contenido:
 
-#### **Gestión de Respuestas y Códigos de Estado HTTP**
+    ```csharp
+    namespace TodoApi.Models
+    {
+        public class TodoItem
+        {
+            public long Id { get; set; }
+            public string Name { get; set; }
+            public bool IsComplete { get; set; }
+        }
+    }
+    ```
 
-- **GET /api/products**: Devuelve una lista de productos (`200 OK`).
-- **GET /api/products/{id}**: Devuelve un producto específico. Si el producto no existe, devuelve `404 Not Found`.
-- **POST /api/products**: Crea un nuevo producto y devuelve `201 Created`.
-- **PUT /api/products/{id}**: Actualiza un producto existente. Si el producto no existe, devuelve `404 Not Found`. En caso de éxito, devuelve `204 No Content`.
-- **DELETE /api/products/{id}**: Elimina un producto. Si el producto no existe, devuelve `404 Not Found`. En caso de éxito, devuelve `204 No Content`.
+2. Cree una carpeta llamada `Data` y agregue un archivo `TodoContext.cs` con el siguiente contenido:
 
-#### **Ejecutar y Probar el Servicio**
+    ```csharp
+    using Microsoft.EntityFrameworkCore;
+    using TodoApi.Models;
 
-- Presiona `F5` para ejecutar la aplicación.
-- Utiliza herramientas como Postman o cURL para realizar solicitudes HTTP a los endpoints definidos y probar el funcionamiento de tu API RESTful.
+    namespace TodoApi.Data
+    {
+        public class TodoContext : DbContext
+        {
+            public TodoContext(DbContextOptions<TodoContext> options)
+                : base(options)
+            {
+            }
 
-Este ejemplo proporciona una guía completa sobre cómo configurar y desarrollar un Web Service RESTful en C# utilizando ASP.NET Core, incluyendo la configuración del proyecto, la implementación de rutas y controladores, y la gestión de respuestas HTTP.
+            public DbSet<TodoItem> TodoItems { get; set; }
+        }
+    }
+    ```
+
+### Crear los controladores
+
+1. Cree una carpeta llamada `Controllers` y agregue un archivo `TodoItemsController.cs` con el siguiente contenido:
+
+    ```csharp
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.EntityFrameworkCore;
+    using TodoApi.Data;
+    using TodoApi.Models;
+
+    namespace TodoApi.Controllers
+    {
+        [Route("api/[controller]")]
+        [ApiController]
+        public class TodoItemsController : ControllerBase
+        {
+            private readonly TodoContext _context;
+
+            public TodoItemsController(TodoContext context)
+            {
+                _context = context;
+            }
+
+            // Métodos CRUD aquí
+        }
+    }
+    ```
+
+### Ejecutar y probar la API
+
+1. Ejecute la aplicación y navegue a `https://localhost:<puerto>/swagger` para ver y probar los endpoints de la API.
+
+---
+
+Su archivo Program.cs deberia de verse de la siguiente forma:
+```
+using Microsoft.EntityFrameworkCore;
+using TodoApi.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<TodoContext>(opt =>
+    opt.UseInMemoryDatabase("TodoList"));
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
+```
