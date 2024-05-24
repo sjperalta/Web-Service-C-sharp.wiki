@@ -165,4 +165,41 @@ https://localhost:7214/api/TodoItems
 
 # LINQ
 ![image](https://github.com/sjperalta/Web-Service-C-/assets/122115892/3c6779e4-4332-44c7-9647-e6e14edd1b2b)
+LINQ (Language Integrated Query) es una tecnología de .NET que permite realizar consultas a colecciones de datos de una manera consistente y fácil de leer. LINQ unifica el acceso a diferentes tipos de datos, como colecciones en memoria, bases de datos, servicios web, XML, entre otros, proporcionando una sintaxis común y robusta.
+
+### Componentes Principales de LINQ
+Standard Query Operators: Son métodos que permiten realizar operaciones de consulta como selección, filtrado, agrupación, ordenación y transformación de datos. Estos métodos incluyen Where, Select, OrderBy, GroupBy, Join, etc.
+
+### Ventajas de Usar LINQ
+- Consistencia: Usa la misma sintaxis para consultar diferentes fuentes de datos.
+- Legibilidad: Las consultas LINQ suelen ser más fáciles de leer y escribir.
+- Menos Errores: Reduce la posibilidad de errores al eliminar la necesidad de concatenar cadenas para consultas SQL.
+- Mantenibilidad: Al ser una parte integral del lenguaje, las consultas LINQ pueden ser refactorizadas y mantenidas con las herramientas estándar de C#.
+
+### Ejemplo de LINQ creando un nuevo endpoint
+```
+[HttpGet("FilterByName")]
+public async Task<ActionResult<IEnumerable<TodoItem>>> FilterByName([FromQuery] string name)
+{
+    if (string.IsNullOrWhiteSpace(name))
+    {
+        return await _context.TodoItems.ToListAsync();
+    }
+
+    var items = await _context.TodoItems
+      .Where(item => item.Name.Contains(name))
+      .ToListAsync();
+
+    if (items == null || items.Count == 0)
+    {
+       return NotFound();
+    }
+
+       return items;
+    }
+```
+
+
+# Ejemplo de convension de nombres
+![image](https://github.com/sjperalta/Web-Service-C-/assets/122115892/24d2eaf8-f329-496b-8c26-c8c2c0f8eaf4)
 
