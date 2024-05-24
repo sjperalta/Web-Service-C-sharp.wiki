@@ -162,3 +162,7 @@ Resultado
 ```
 https://localhost:7214/api/TodoItems
 ```
+
+# LINQ
+![image](https://github.com/sjperalta/Web-Service-C-/assets/122115892/3c6779e4-4332-44c7-9647-e6e14edd1b2b)
+
