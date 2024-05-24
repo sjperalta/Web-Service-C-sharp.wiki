@@ -83,9 +83,9 @@ using TodoApiRestfull.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-**builder.Services.AddControllers();**
-**builder.Services.AddDbContext<TodoContext>(opt =>
-    opt.UseInMemoryDatabase("TodoList"));**
+_builder.Services.AddControllers();_
+_builder.Services.AddDbContext<TodoContext>(opt =>_
+    _opt.UseInMemoryDatabase("TodoList"));_
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -101,7 +101,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-**app.MapControllers();**
+_app.MapControllers();_
 
 app.Run();
 
