@@ -83,9 +83,11 @@ using TodoApiRestfull.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-_builder.Services.AddControllers();_
-_builder.Services.AddDbContext<TodoContext>(opt =>_
-    _opt.UseInMemoryDatabase("TodoList"));_
+//AddControllers es una funcion que permite utilizar controllers para mapear las llamadas
+builder.Services.AddControllers();
+builder.Services.AddDbContext<TodoContext>(opt =>
+    _opt.UseInMemoryDatabase("TodoList"));
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -101,7 +103,8 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-_app.MapControllers();_
+//Funcion que se utiliza para mapear los controllers
+app.MapControllers();
 
 app.Run();
 
