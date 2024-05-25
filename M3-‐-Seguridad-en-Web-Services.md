@@ -150,6 +150,64 @@ using (var scope = app.Services.CreateScope())
 app.Run();
 ```
 
+## Authorization Popup
+Para permitir que swagger aplique los headers de autorization, es necesario aplicar la siguiente configuracion :
+
+```csharp
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "JwtAuthApi", Version = "v1" });
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header using the Bearer scheme. Example: \"Bearer {token}\"",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                },
+                Scheme = "oauth2",
+                Name = "Bearer",
+                In = ParameterLocation.Header,
+            },
+            new List<string>()
+        }
+    });
+});
+```
+### Database Seeds, se utilizan para forzar una insercion/actualizacion de datos antes de cualquier otra operacion en la base de datos.
+```csharp
+// Seed the database with the default user
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<TodoContext>();
+    context.Database.EnsureCreated();
+}
+```
+
+Para generar datos de usuarios en la base de datos vamos a utilizar un funcion especial del contexto de la base de datos  `TodoContext.cs` la funcion `OnModelCreating` permite insercion/actualizacion de registros antes antes que se pueda efectuar cualquier operacion en la db.
+
+```csharp
+ protected override void OnModelCreating(ModelBuilder modelBuilder)
+ {
+      base.OnModelCreating(modelBuilder);
+
+      // Seed data
+      modelBuilder.Entity<User>().HasData(
+          new User { Id = 1, Username = "admin", Password = "admin123" }
+      );
+}
+```
+
 ### Paso 3: Agrega las llaves secretas en tu appSettings.json
 
 ```json
