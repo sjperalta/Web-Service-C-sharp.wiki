@@ -60,7 +60,7 @@ En este tutorial, se creará una API web para administrar una lista de tareas.
 
     ```csharp
     using Microsoft.EntityFrameworkCore;
-    using TodoApi.Models;
+    using TodoApiRestfull.Models;
 
     namespace TodoApiRestfull.Data
     {
