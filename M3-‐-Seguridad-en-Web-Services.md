@@ -153,11 +153,11 @@ app.Run();
 ### Paso 3: Agrega las llaves secretas en tu appSettings.json
 
 ```json
-"Jwt": {
-    "Issuer": "Issuer",
-    "Audience": "Audience",
-    "Key": "bd1a1ccf8095037f361a4d351e7c0de65f0776bfc2f478ea8d312c763bb6caca"
- }
+ "Jwt": {
+    "Issuer": "https://davivienda.com.hn/",
+    "Audience": "https://davivienda.com.hn/",
+    "Key": "hg9a1ccf8095037f361a4d351e7c0de65f0776bfc2f478ea8d312c763bb6caca"
+  }
 ```
 
 ### Paso 4: Crear un Controlador para Autenticación
@@ -287,8 +287,8 @@ dotnet run
    - Usa una herramienta como Postman para enviar una solicitud POST a `https://localhost:5001/api/Auth/login` con el cuerpo:
      ```json
      {
-       "username": "test",
-       "password": "password"
+       "username": "admin",
+       "password": "admin123"
      }
      ```
    - Esto devolverá un token JWT.
