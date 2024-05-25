@@ -16,9 +16,8 @@
    - **Descripción:** Un protocolo abierto que permite la autorización segura de terceros para acceder a recursos protegidos sin compartir las credenciales del usuario.
    - **Uso:** Ampliamente utilizado por grandes plataformas (como Google y Facebook) para delegar acceso a recursos.
 
+Nota:
 A partir de .NET 6, el modelo de inicio para aplicaciones ASP.NET Core cambió a un enfoque más simplificado, utilizando solo el archivo `Program.cs` en lugar de `Startup.cs`. Este nuevo modelo de inicio combina la configuración del host y la aplicación en un único lugar, haciendo el código más conciso y fácil de entender.
-
-A continuación, te muestro cómo implementar la autenticación basada en JWT en un proyecto de .NET 6+ utilizando solo el archivo `Program.cs`.
 
 ### Paso 1: Crear el Proyecto
 
