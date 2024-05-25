@@ -203,6 +203,25 @@ public async Task<ActionResult<IEnumerable<TodoItem>>> FilterByName([FromQuery] 
 ```
 
 
+```csharp
+[HttpGet("search/{name}")]
+        public async Task<ActionResult<List<TodoItem>>> Search(string name)
+        {
+            //retornara uno o mas elementos
+            //select * from dbo.TodoItems t where t.name like '%name%' 
+            var result = await _context.TodoItems
+                .Where(item => item.Name.Contains(name))
+                .ToListAsync();
+
+            if(!result.Any()) {
+                return NotFound();
+            }
+
+            return Ok(result);
+        }
+```
+
+
 # Ejemplo de convension de nombres
 ![image](https://github.com/sjperalta/Web-Service-C-/assets/122115892/24d2eaf8-f329-496b-8c26-c8c2c0f8eaf4)
 
