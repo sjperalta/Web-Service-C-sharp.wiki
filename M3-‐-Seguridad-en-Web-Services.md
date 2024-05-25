@@ -16,225 +16,191 @@
    - **Descripción:** Un protocolo abierto que permite la autorización segura de terceros para acceder a recursos protegidos sin compartir las credenciales del usuario.
    - **Uso:** Ampliamente utilizado por grandes plataformas (como Google y Facebook) para delegar acceso a recursos.
 
-##### **Implementación de Autenticación en Servicios SOAP y REST**
+A partir de .NET 6, el modelo de inicio para aplicaciones ASP.NET Core cambió a un enfoque más simplificado, utilizando solo el archivo `Program.cs` en lugar de `Startup.cs`. Este nuevo modelo de inicio combina la configuración del host y la aplicación en un único lugar, haciendo el código más conciso y fácil de entender.
 
-1. **Autenticación en Servicios REST usando JWT:**
+A continuación, te muestro cómo implementar la autenticación basada en JWT en un proyecto de .NET 6+ utilizando solo el archivo `Program.cs`.
 
-   **Configuración en ASP.NET Core:**
-   - **Instalar NuGet Package:**
+### Paso 1: Crear el Proyecto
+
+Si no tienes un proyecto, puedes crearlo usando el siguiente comando:
+
+```bash
+dotnet new webapi -n JwtAuthApi
+cd JwtAuthApi
+```
+
+### Paso 2: Instalar Paquetes Necesarios
+
+Instala los paquetes necesarios para la autenticación JWT:
+
+```bash
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+dotnet add package Microsoft.IdentityModel.Tokens
+```
+
+### Paso 3: Configurar el Middleware de Autenticación en `Program.cs`
+
+Configura el middleware de autenticación JWT en el archivo `Program.cs`:
+
+```csharp
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Agregar servicios al contenedor
+var key = Encoding.ASCII.GetBytes("your_secret_key_here"); // Usar una clave secreta segura
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.RequireHttpsMetadata = false;
+    options.SaveToken = true;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(key),
+        ValidateIssuer = false,
+        ValidateAudience = false
+    };
+});
+
+builder.Services.AddControllers();
+
+var app = builder.Build();
+
+// Configurar el pipeline de la solicitud HTTP
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+
+app.UseHttpsRedirection();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
+```
+
+### Paso 4: Crear un Controlador para Autenticación
+
+Crea un controlador para manejar la autenticación y generación de tokens. Agrega un archivo `AuthController.cs` en la carpeta `Controllers`:
+
+```csharp
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using System;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
+namespace JwtAuthApi.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class AuthController : ControllerBase
+    {
+        [HttpPost("login")]
+        public IActionResult Login([FromBody] UserLogin userLogin)
+        {
+            // Este es un ejemplo simple. En un escenario real, deberías verificar las credenciales contra una base de datos.
+            if (userLogin.Username == "test" && userLogin.Password == "password")
+            {
+                var token = GenerateJwtToken(userLogin.Username);
+                return Ok(new { token });
+            }
+
+            return Unauthorized();
+        }
+
+        private string GenerateJwtToken(string username)
+        {
+            var key = Encoding.ASCII.GetBytes("your_secret_key_here");
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new Claim[]
+                {
+                    new Claim(ClaimTypes.Name, username)
+                }),
+                Expires = DateTime.UtcNow.AddHours(1),
+                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+            };
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
+        }
+    }
+
+    public class UserLogin
+    {
+        public string Username { get; set; }
+        public string Password { get; set; }
+    }
+}
+```
+
+### Paso 5: Proteger Rutas con [Authorize]
+
+Protege tus controladores o acciones específicas usando el atributo `[Authorize]`. Por ejemplo, crea un controlador `TodoItemsController.cs` para manejar los `TodoItem`:
+
+```csharp
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+
+namespace JwtAuthApi.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Authorize]
+    public class TodoItemsController : ControllerBase
+    {
+        // GET: api/TodoItems
+        [HttpGet]
+        public ActionResult<IEnumerable<string>> GetTodoItems()
+        {
+            return new string[] { "Task1", "Task2", "Task3" };
+        }
+    }
+}
+```
+
+### Paso 6: Probar la Aplicación
+
+Ejecuta la aplicación:
+
+```bash
+dotnet run
+```
+
+1. **Generar Token**:
+   - Usa una herramienta como Postman para enviar una solicitud POST a `https://localhost:5001/api/Auth/login` con el cuerpo:
+     ```json
+     {
+       "username": "test",
+       "password": "password"
+     }
      ```
-     dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
-     ```
-   - **Configurar JWT en `Startup.cs`:**
-     ```csharp
-     public void ConfigureServices(IServiceCollection services)
-     {
-         services.AddAuthentication(options =>
-         {
-             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-         })
-         .AddJwtBearer(options =>
-         {
-             options.TokenValidationParameters = new TokenValidationParameters
-             {
-                 ValidateIssuer = true,
-                 ValidateAudience = true,
-                 ValidateLifetime = true,
-                 ValidateIssuerSigningKey = true,
-                 ValidIssuer = Configuration["Jwt:Issuer"],
-                 ValidAudience = Configuration["Jwt:Issuer"],
-                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"]))
-             };
-         });
+   - Esto devolverá un token JWT.
 
-         services.AddControllers();
-     }
-
-     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-     {
-         app.UseRouting();
-         app.UseAuthentication();
-         app.UseAuthorization();
-         app.UseEndpoints(endpoints =>
-         {
-             endpoints.MapControllers();
-         });
-     }
+2. **Acceder a Rutas Protegidas**:
+   - Usa el token recibido en el encabezado de autorización para acceder a `https://localhost:5001/api/TodoItems`:
+     ```http
+     GET /api/TodoItems HTTP/1.1
+     Host: localhost:5001
+     Authorization: Bearer <your_jwt_token_here>
      ```
 
-   - **Controlador de Autenticación:**
-     ```csharp
-     [Route("api/[controller]")]
-     [ApiController]
-     public class AuthController : ControllerBase
-     {
-         private readonly IConfiguration _config;
+Si todo está configurado correctamente, deberías poder acceder a las rutas protegidas con el token JWT.
 
-         public AuthController(IConfiguration config)
-         {
-             _config = config;
-         }
+### Resumen
 
-         [HttpPost("login")]
-         public IActionResult Login([FromBody] UserLogin login)
-         {
-             var user = Authenticate(login);
-
-             if (user != null)
-             {
-                 var token = GenerateToken(user);
-                 return Ok(new { token });
-             }
-
-             return Unauthorized();
-         }
-
-         private UserModel Authenticate(UserLogin login)
-         {
-             // Validar el usuario (esto es solo un ejemplo)
-             if (login.Username == "user" && login.Password == "password")
-             {
-                 return new UserModel { Username = "user" };
-             }
-             return null;
-         }
-
-         private string GenerateToken(UserModel user)
-         {
-             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
-             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
-             var token = new JwtSecurityToken(_config["Jwt:Issuer"],
-               _config["Jwt:Issuer"],
-               null,
-               expires: DateTime.Now.AddMinutes(30),
-               signingCredentials: credentials);
-
-             return new JwtSecurityTokenHandler().WriteToken(token);
-         }
-     }
-
-     public class UserLogin
-     {
-         public string Username { get; set; }
-         public string Password { get; set; }
-     }
-
-     public class UserModel
-     {
-         public string Username { get; set; }
-     }
-     ```
-
-2. **Autenticación en Servicios SOAP:**
-   - **Uso de WS-Security para SOAP:**
-     - **Configuración del Servicio:**
-       ```csharp
-       [ServiceContract]
-       public interface IMyService
-       {
-           [OperationContract]
-           string MyOperation();
-       }
-
-       public class MyService : IMyService
-       {
-           public string MyOperation()
-           {
-               return "Hello, authenticated user!";
-           }
-       }
-       ```
-     - **Configuración de WS-Security en Web.config:**
-       ```xml
-       <system.serviceModel>
-         <bindings>
-           <wsHttpBinding>
-             <binding name="secureBinding">
-               <security mode="Message">
-                 <message clientCredentialType="UserName"/>
-               </security>
-             </binding>
-           </wsHttpBinding>
-         </bindings>
-         <services>
-           <service name="MyNamespace.MyService">
-             <endpoint address="" binding="wsHttpBinding" bindingConfiguration="secureBinding" contract="MyNamespace.IMyService">
-               <identity>
-                 <dns value="localhost"/>
-               </identity>
-             </endpoint>
-           </service>
-         </services>
-       </system.serviceModel>
-       ```
-
-#### **Buenas Prácticas de Seguridad**
-
-1. **Validación de Entradas:**
-   - **Descripción:** Siempre valida las entradas del usuario en el lado del servidor para prevenir datos maliciosos.
-   - **Ejemplo en ASP.NET Core:**
-     ```csharp
-     [HttpPost]
-     public IActionResult CreateProduct([FromBody] Product product)
-     {
-         if (!ModelState.IsValid)
-         {
-             return BadRequest(ModelState);
-         }
-         // Procesar el producto
-         return Ok();
-     }
-     ```
-
-2. **Protección contra Ataques Comunes:**
-   - **SQL Injection:**
-     - **Descripción:** Utiliza consultas parametrizadas o Entity Framework para prevenir inyecciones de SQL.
-     - **Ejemplo:**
-       ```csharp
-       var products = dbContext.Products
-                               .FromSqlInterpolated($"SELECT * FROM Products WHERE Name = {productName}")
-                               .ToList();
-       ```
-
-   - **Cross-Site Scripting (XSS):**
-     - **Descripción:** Escapa o sanitiza las entradas y salidas para evitar la ejecución de scripts maliciosos.
-     - **Ejemplo:**
-       ```csharp
-       public IActionResult DisplayProduct(string productName)
-       {
-           var sanitizedProductName = System.Net.WebUtility.HtmlEncode(productName);
-           return Content($"Product: {sanitizedProductName}");
-       }
-       ```
-
-   - **Cross-Site Request Forgery (CSRF):**
-     - **Descripción:** Utiliza tokens anti-CSRF para asegurar que las solicitudes provienen de fuentes legítimas.
-     - **Configuración en ASP.NET Core:**
-       ```csharp
-       public void ConfigureServices(IServiceCollection services)
-       {
-           services.AddControllersWithViews().AddRazorRuntimeCompilation();
-           services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
-       }
-
-       public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-       {
-           app.UseRouting();
-           app.UseAuthorization();
-           app.UseEndpoints(endpoints =>
-           {
-               endpoints.MapControllers();
-           });
-       }
-       ```
-
-       ```html
-       <form asp-action="SomeAction" method="post">
-           <input name="__RequestVerificationToken" type="hidden" value="@Antiforgery.GetTokens(HttpContext).RequestToken" />
-           <!-- Otros campos del formulario -->
-       </form>
-       ```
-
-Este ejemplo proporciona una guía completa sobre la implementación de métodos de autenticación en servicios RESTful y SOAP, así como buenas prácticas para la validación de entradas y la protección contra ataques comunes en Web Services.
+Este ejemplo cubre la implementación básica de autenticación JWT en un proyecto de .NET Core 6+, utilizando solo el archivo `Program.cs`. Este enfoque simplificado es parte del nuevo modelo de inicio de .NET 6 y posterior, y combina la configuración del host y la aplicación en un solo archivo, haciendo el proceso más directo y fácil de gestionar.
