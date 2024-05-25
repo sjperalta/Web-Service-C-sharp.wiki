@@ -8,19 +8,23 @@
 Servicio Web RESTful para Gestión de Transacciones Financieras
 
 **Descripción:**
-Desarrollar un servicio web RESTful utilizando ASP.NET Core que permita gestionar transacciones financieras. El servicio debe incluir funcionalidades de CRUD (Create, Read, Update, Delete) para transacciones y usuarios, con autenticación basada en JWT, versionado de API y despliegue en Azure.
+Desarrollar un servicio web RESTful utilizando ASP.NET Core que permita gestionar transacciones financieras. El servicio debe incluir funcionalidades de CRUD (Create, Read, Update, Delete) para transacciones y usuarios, con autenticación basada en JWT, versionado de API.
 
 ##### **Planificación y Diseño**
 
 1. **Requisitos Funcionales:**
-   - Crear, obtener, actualizar y eliminar transacciones.
-   - Crear, obtener, actualizar y eliminar usuarios.
+   - Definir los siguientes endpoints para hacer creacion de cuentas, depositos, y retiros.
+     [POST] api/accounts/create
+     [POST] api/transactions/deposit
+     [POST] api/transactions/withdraw
+   - Definir para crear usuarios.
    - Autenticación y autorización de usuarios.
-   - Reportes financieros básicos (por usuario, por tipo de transacción, etc.).
+   - Reportes/Endpoints financieros básicos:
+     - Balance de la cuenta por un usuario es especifico. [GET] /api/transactions/balance/{number}
+     - Historico de transacciones por cuenta de usuario.  [GET] /api/transactions/history/{number}
 
 2. **Requisitos No Funcionales:**
    - Seguridad con JWT.
    - Versionado de API.
    - Documentación de API con Swagger.
    - Pruebas unitarias e integración.
-   - Despliegue en Azure.
