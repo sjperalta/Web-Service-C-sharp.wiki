@@ -19,39 +19,39 @@
 Nota:
 A partir de .NET 6, el modelo de inicio para aplicaciones ASP.NET Core cambió a un enfoque más simplificado, utilizando solo el archivo `Program.cs` en lugar de `Startup.cs`. Este nuevo modelo de inicio combina la configuración del host y la aplicación en un único lugar, haciendo el código más conciso y fácil de entender.
 
-### Paso 1: Crear el Proyecto
 
-Si no tienes un proyecto, puedes crearlo usando el siguiente comando:
+## Implementacion de Token-Based Authentication.
+![image](https://github.com/sjperalta/Web-Service-C-/assets/122115892/2c3ebe09-8c9e-46f2-8802-46d5a85a3bdf)
 
-```bash
-dotnet new webapi -n JwtAuthApi
-cd JwtAuthApi
-```
+Para verificar Tokens se puede user el siguiente sitio web.
+https://jwt.io/
 
-### Paso 2: Instalar Paquetes Necesarios
+### Paso 1: Instalar Paquetes Necesarios
 
 Instala los paquetes necesarios para la autenticación JWT:
 
 ```bash
 dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
 dotnet add package Microsoft.IdentityModel.Tokens
+dotnet add package Microsoft.IdentityModel.JsonWebTokens
 ```
 
-### Paso 3: Configurar el Middleware de Autenticación en `Program.cs`
+### Paso 2: Configurar el Middleware de Autenticación en `Program.cs`
 
 Configura el middleware de autenticación JWT en el archivo `Program.cs`:
 Referencias:
 https://learn.microsoft.com/en-us/aspnet/core/security/authentication/?view=aspnetcore-8.0
 
 ```csharp
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using TodoApiRestfull.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Agregar servicios al contenedor
-var key = Encoding.ASCII.GetBytes("your_secret_key_here"); // Usar una clave secreta segura
+var key = Encoding.ASCII.GetBytes(builder.Configuration["Jwt:Key"] ?? "");
 
 builder.Services.AddAuthentication(options =>
 {
@@ -64,31 +64,100 @@ builder.Services.AddAuthentication(options =>
     options.SaveToken = true;
     options.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(key),
         ValidateIssuer = false,
-        ValidateAudience = false
+        ValidateAudience = false,
+        ValidateLifetime = false,
+        ValidateIssuerSigningKey = true,
+        LogValidationExceptions = false, 
+    };
+    options.Events = new JwtBearerEvents
+    {
+        OnAuthenticationFailed = context =>
+        {
+            context.NoResult();
+            context.Response.StatusCode = 401;
+            context.Response.ContentType = "text/plain";
+            return context.Response.WriteAsync(context.Exception.ToString());
+        }
     };
 });
 
+// Add services to the container.
+// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddControllers();
+builder.Services.AddDbContext<TodoContext>(opt =>
+    opt.UseInMemoryDatabase("TodoList"));
+builder.Services.AddEndpointsApiExplorer();
+// Configurar Swagger
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "JwtAuthApi", Version = "v1" });
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header using the Bearer scheme. Example: \"Bearer {token}\"",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                },
+                Scheme = "oauth2",
+                Name = "Bearer",
+                In = ParameterLocation.Header,
+            },
+            new List<string>()
+        }
+    });
+});
+
+builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddEnvironmentVariables();
 
 var app = builder.Build();
 
-// Configurar el pipeline de la solicitud HTTP
+// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthentication();
 app.UseAuthorization();
-
 app.MapControllers();
+app.UseSwagger();
+app.UseSwaggerUI();
+
+// Seed the database with the default user
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<TodoContext>();
+    context.Database.EnsureCreated();
+}
 
 app.Run();
+```
+
+### Paso 3: Agrega las llaves secretas en tu appSettings.json
+
+```json
+"Jwt": {
+    "Issuer": "Issuer",
+    "Audience": "Audience",
+    "Key": "bd1a1ccf8095037f361a4d351e7c0de65f0776bfc2f478ea8d312c763bb6caca"
+ }
 ```
 
 ### Paso 4: Crear un Controlador para Autenticación
@@ -97,26 +166,38 @@ Crea un controlador para manejar la autenticación y generación de tokens. Agre
 
 ```csharp
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using TodoApiRestfull.Data;
 
-namespace JwtAuthApi.Controllers
+namespace TodoApiRestfull.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     public class AuthController : ControllerBase
     {
-        [HttpPost("login")]
-        public IActionResult Login([FromBody] UserLogin userLogin)
+        private readonly TodoContext _context;
+        private readonly IConfiguration _configuration;
+
+        public AuthController(TodoContext context, IConfiguration configuration)
         {
-            // Este es un ejemplo simple. En un escenario real, deberías verificar las credenciales contra una base de datos.
-            if (userLogin.Username == "test" && userLogin.Password == "password")
+            _context = context;
+            _configuration = configuration;
+        }
+
+        [HttpPost("login")]
+        public async Task<ActionResult> Login([FromBody] UserLogin userLogin)
+        {
+            var userExist = await _context.Users
+                .AnyAsync(user => user.Username == userLogin.Username && user.Password == userLogin.Password);
+
+            if (userExist)
             {
                 var token = GenerateJwtToken(userLogin.Username);
-                return Ok(new { token });
+                return Ok($"Bearer {token}");
             }
 
             return Unauthorized();
@@ -124,19 +205,31 @@ namespace JwtAuthApi.Controllers
 
         private string GenerateJwtToken(string username)
         {
-            var key = Encoding.ASCII.GetBytes("your_secret_key_here");
-            var tokenHandler = new JwtSecurityTokenHandler();
+            var issuer = _configuration["Jwt:Issuer"];
+            var audience = _configuration["Jwt:Audience"];
+            var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"] ?? "");
+            var signingCredentials = new SigningCredentials(
+                new SymmetricSecurityKey(key),
+                SecurityAlgorithms.HmacSha512Signature
+            );
+            var subject = new ClaimsIdentity(new[]
+            {
+                new Claim(JwtRegisteredClaimNames.Sub, username),
+                new Claim(JwtRegisteredClaimNames.Email, username),
+            });
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-                Subject = new ClaimsIdentity(new Claim[]
-                {
-                    new Claim(ClaimTypes.Name, username)
-                }),
+                Subject = subject,
+                Issuer = issuer,
+                Audience = audience,
                 Expires = DateTime.UtcNow.AddHours(1),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+                SigningCredentials = signingCredentials
             };
+            var tokenHandler = new JwtSecurityTokenHandler();
             var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
+            var jwtToken = tokenHandler.WriteToken(token);
+            return jwtToken;
         }
     }
 
@@ -164,11 +257,19 @@ namespace JwtAuthApi.Controllers
     [Authorize]
     public class TodoItemsController : ControllerBase
     {
+        private readonly TodoContext _context;
+
+        public TodoItemsController(TodoContext context)
+        {
+            _context = context;
+        }
+
         // GET: api/TodoItems
         [HttpGet]
-        public ActionResult<IEnumerable<string>> GetTodoItems()
+        public async Task<ActionResult<IEnumerable<TodoItem>>> GetTodoItems()
         {
-            return new string[] { "Task1", "Task2", "Task3" };
+            var result = await _context.TodoItems.ToListAsync();
+            return result;
         }
     }
 }
