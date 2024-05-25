@@ -40,6 +40,8 @@ dotnet add package Microsoft.IdentityModel.Tokens
 ### Paso 3: Configurar el Middleware de Autenticación en `Program.cs`
 
 Configura el middleware de autenticación JWT en el archivo `Program.cs`:
+Referencias:
+https://learn.microsoft.com/en-us/aspnet/core/security/authentication/?view=aspnetcore-8.0
 
 ```csharp
 using Microsoft.AspNetCore.Authentication.JwtBearer;
