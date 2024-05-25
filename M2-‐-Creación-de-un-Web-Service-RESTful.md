@@ -2,6 +2,9 @@
 
 #### Introducción
 
+Referencias:
+https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/classes
+
 En este tutorial, se creará una API web para administrar una lista de tareas. 
 
 ### Configuración del entorno
