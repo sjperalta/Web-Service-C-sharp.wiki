@@ -280,17 +280,14 @@ namespace TodoApiRestfull.Controllers
 
 ### Paso 4: Registrar el Servicio en el Contenedor de Dependencias
 
-Finalmente, registraremos el servicio en el contenedor de dependencias en `Startup.cs`.
+Finalmente, registraremos el servicio en el contenedor de dependencias en `Program.cs`.
 
 ```csharp
-public void ConfigureServices(IServiceCollection services)
-{
     services.AddControllers();
     services.AddDbContext<TodoContext>(opt =>
        opt.UseInMemoryDatabase("TodoList"));
     services.AddScoped<ITodoItemService, TodoItemService>();
     // Otros servicios...
-}
 ```
 
 Con esto, hemos abstraído la lógica del controlador en un servicio, lo que mejora la organización del código y facilita su mantenimiento.
