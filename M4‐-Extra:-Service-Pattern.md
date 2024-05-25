@@ -30,7 +30,7 @@ Claro, te mostraré un diagrama simplificado que representa la estructura de tu 
                  |
                  v
 +-----------------------------------------+
-|             ITodoItemService            |
+|             ITodoService            |
 |-----------------------------------------|
 | + GetTodoItemsAsync(): Task<IEnumerable<TodoItem>> |
 | + GetTodoItemAsync(id: long): Task<TodoItem>       |
@@ -43,7 +43,7 @@ Claro, te mostraré un diagrama simplificado que representa la estructura de tu 
                  |
                  v
 +-----------------------------------------+
-|              TodoItemService            |
+|              TodoService            |
 |-----------------------------------------|
 | - _context: TodoContext                 |
 |-----------------------------------------|
@@ -68,9 +68,9 @@ Claro, te mostraré un diagrama simplificado que representa la estructura de tu 
 
 1. **TodoItemsController**: Este es el controlador que maneja las solicitudes HTTP. Contiene métodos para obtener, crear, actualizar y eliminar elementos de la lista de tareas (TodoItems). Utiliza una instancia de `ITodoItemService` para delegar la lógica de negocio y acceso a datos.
 
-2. **ITodoItemService**: Esta es una interfaz que define los métodos que el servicio debe implementar. Proporciona una abstracción que permite al controlador interactuar con la lógica de negocio sin conocer los detalles de su implementación.
+2. **ITodoService**: Esta es una interfaz que define los métodos que el servicio debe implementar. Proporciona una abstracción que permite al controlador interactuar con la lógica de negocio sin conocer los detalles de su implementación.
 
-3. **TodoItemService**: Esta es la implementación de `ITodoItemService`. Contiene la lógica para manejar las operaciones CRUD y utiliza `TodoContext` para acceder a la base de datos.
+3. **TodoService**: Esta es la implementación de `ITodoItemService`. Contiene la lógica para manejar las operaciones CRUD y utiliza `TodoContext` para acceder a la base de datos.
 
 4. **TodoContext**: Este es el contexto de la base de datos que maneja la conexión a la base de datos y proporciona acceso a las entidades (como `TodoItem`) a través de `DbSet<TodoItem>`.
 
@@ -82,7 +82,7 @@ Primero, definiremos una interfaz para el servicio. Luego, implementaremos esa i
 
 ### Paso 1: Definir la Interfaz del Servicio
 
-Crearemos una interfaz llamada `ITodoItemService` que definirá los métodos necesarios.
+Crearemos una interfaz llamada `ITodoService` que definirá los métodos necesarios.
 
 ```csharp
 using System.Collections.Generic;
@@ -91,7 +91,7 @@ using TodoApiRestfull.Models;
 
 namespace TodoApiRestfull.Services
 {
-    public interface ITodoItemService
+    public interface ITodoService
     {
         Task<IEnumerable<TodoItem>> GetTodoItemsAsync();
         Task<TodoItem> GetTodoItemAsync(long id);
@@ -214,11 +214,16 @@ namespace TodoApiRestfull.Services
 Modificaremos el controlador `TodoItemsController` para que use el servicio `ITodoItemService`.
 
 ```csharp
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TodoApiRestfull.Data;
 using TodoApiRestfull.Models;
-using TodoApiRestfull.Services;
+using TodoApiRestfull.Services.Interfaces;
 
 namespace TodoApiRestfull.Controllers
 {
@@ -226,18 +231,18 @@ namespace TodoApiRestfull.Controllers
     [ApiController]
     public class TodoItemsController : ControllerBase
     {
-        private readonly ITodoItemService _todoItemService;
+        private readonly ITodoService _todoService;
 
-        public TodoItemsController(ITodoItemService todoItemService)
+        public TodoItemsController(ITodoService service)
         {
-            _todoItemService = todoItemService;
+            _todoService = service;
         }
 
         // GET: api/TodoItems
         [HttpGet]
         public async Task<ActionResult<IEnumerable<TodoItem>>> GetTodoItems()
         {
-            var items = await _todoItemService.GetTodoItemsAsync();
+            var items = await _todoService.GetTodoItemsAsync();
             return Ok(items);
         }
 
@@ -245,7 +250,7 @@ namespace TodoApiRestfull.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<TodoItem>> GetTodoItem(long id)
         {
-            var todoItem = await _todoItemService.GetTodoItemAsync(id);
+            var todoItem = await _todoService.GetTodoItemAsync(id);
 
             if (todoItem == null)
             {
@@ -255,11 +260,24 @@ namespace TodoApiRestfull.Controllers
             return Ok(todoItem);
         }
 
+        [HttpGet("search/{name}")]
+        public async Task<ActionResult<List<TodoItem>>> Search(string name)
+        {
+            var result = await _todoService.Search(name);
+
+            if(!result.Any()) {
+                return NotFound();
+            }
+
+            return Ok(result);
+        }
+
         // PUT: api/TodoItems/5
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
         public async Task<IActionResult> PutTodoItem(long id, TodoItem todoItem)
         {
-            var result = await _todoItemService.UpdateTodoItemAsync(id, todoItem);
+            var result = await _todoService.UpdateTodoItemAsync(id, todoItem);
 
             if (!result)
             {
@@ -270,10 +288,11 @@ namespace TodoApiRestfull.Controllers
         }
 
         // POST: api/TodoItems
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
         public async Task<ActionResult<TodoItem>> PostTodoItem(TodoItem todoItem)
         {
-            var createdItem = await _todoItemService.CreateTodoItemAsync(todoItem);
+            var createdItem = await _todoService.CreateTodoItemAsync(todoItem);
             return CreatedAtAction("GetTodoItem", new { id = createdItem.Id }, createdItem);
         }
 
@@ -281,7 +300,7 @@ namespace TodoApiRestfull.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTodoItem(long id)
         {
-            var result = await _todoItemService.DeleteTodoItemAsync(id);
+            var result = await _todoService.DeleteTodoItemAsync(id);
 
             if (!result)
             {
