@@ -86,7 +86,7 @@ var builder = WebApplication.CreateBuilder(args);
 //AddControllers es una funcion que permite utilizar controllers para mapear las llamadas
 builder.Services.AddControllers();
 builder.Services.AddDbContext<TodoContext>(opt =>
-    _opt.UseInMemoryDatabase("TodoList"));
+    opt.UseInMemoryDatabase("TodoList"));
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -101,7 +101,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
+//app.UseAuthorization();
 
 //Funcion que se utiliza para mapear los controllers
 app.MapControllers();
