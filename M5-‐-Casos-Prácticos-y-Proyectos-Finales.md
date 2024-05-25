@@ -14,14 +14,14 @@ Desarrollar un servicio web RESTful utilizando ASP.NET Core que permita gestiona
 
 1. **Requisitos Funcionales:**
    - Definir los siguientes endpoints para hacer creacion de cuentas, depositos, y retiros.
-     [POST] api/accounts/create
-     [POST] api/transactions/deposit
-     [POST] api/transactions/withdraw
+     `[POST] api/accounts/create`
+     `[POST] api/transactions/deposit`
+     `[POST] api/transactions/withdraw`
    - Definir para crear usuarios.
    - Autenticación y autorización de usuarios.
    - Reportes/Endpoints financieros básicos:
-     - Balance de la cuenta por un usuario es especifico. [GET] /api/transactions/balance/{number}
-     - Historico de transacciones por cuenta de usuario.  [GET] /api/transactions/history/{number}
+     - Balance de la cuenta por un usuario es especifico. `[GET] /api/transactions/balance/{number}`
+     - Historico de transacciones por cuenta de usuario.  `[GET] /api/transactions/history/{number}`
 
 2. **Requisitos No Funcionales:**
    - Seguridad con JWT.
