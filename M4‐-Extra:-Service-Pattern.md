@@ -108,24 +108,22 @@ namespace TodoApiRestfull.Services
 Implementaremos la interfaz en una clase llamada `TodoItemService`.
 
 ```csharp
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TodoApiRestfull.Data;
 using TodoApiRestfull.Models;
+using TodoApiRestfull.Services.Interfaces;
 
 namespace TodoApiRestfull.Services
 {
-    public class TodoItemService : ITodoItemService
+    public class TodoService : ITodoService
     {
         private readonly TodoContext _context;
 
-        public TodoItemService(TodoContext context)
+        public TodoService(TodoContext context)
         {
             _context = context;
         }
-
+        
         public async Task<IEnumerable<TodoItem>> GetTodoItemsAsync()
         {
             return await _context.TodoItems.ToListAsync();
@@ -133,7 +131,14 @@ namespace TodoApiRestfull.Services
 
         public async Task<TodoItem> GetTodoItemAsync(long id)
         {
-            return await _context.TodoItems.FindAsync(id);
+            var result = await _context.TodoItems.FindAsync(id);
+            
+            if(result == null)
+            {
+                throw new Exception("Esto es un error porque no existe el registro en la base de datos");
+            }
+
+            return result;
         }
 
         public async Task<bool> UpdateTodoItemAsync(long id, TodoItem todoItem)
@@ -188,6 +193,17 @@ namespace TodoApiRestfull.Services
         public bool TodoItemExists(long id)
         {
             return _context.TodoItems.Any(e => e.Id == id);
+        }
+
+        public async Task<List<TodoItem>> Search(string name)
+        {
+            //retornara uno o mas elementos
+            //select * from dbo.TodoItems t where t.name like '%name%' 
+            var result = await _context.TodoItems
+                .Where(item => item.Name.Contains(name))
+                .ToListAsync();
+
+            return result;
         }
     }
 }
