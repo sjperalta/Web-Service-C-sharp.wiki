@@ -8,7 +8,6 @@ Claro, te mostraré cómo configurar un proyecto de pruebas unitarias en Visual 
    ```sh
    cd ..
    dotnet new xunit -n TodoApiRestfull.Tests
-   cd ..
    dotnet sln add TodoApiRestfull/TodoApiRestfull.csproj
    dotnet sln add TodoApiRestfull.Tests/TodoApiRestfull.Tests.csproj
    cd TodoApiRestfull.Tests
