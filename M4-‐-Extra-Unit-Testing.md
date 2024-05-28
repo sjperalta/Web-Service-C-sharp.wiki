@@ -50,7 +50,7 @@ namespace TodoApiRestfull.Tests.Services
 {
     public class TodoItemServiceTests
     {
-        private readonly TodoItemService _service;
+        private readonly TodoService _service;
         private readonly Mock<TodoContext> _mockContext;
         private readonly Mock<DbSet<TodoItem>> _mockSet;
 
@@ -60,7 +60,7 @@ namespace TodoApiRestfull.Tests.Services
             _mockSet = new Mock<DbSet<TodoItem>>();
 
             _mockContext.Setup(m => m.TodoItems).Returns(_mockSet.Object);
-            _service = new TodoItemService(_mockContext.Object);
+            _service = new TodoService(_mockContext.Object);
         }
 
         [Fact]
@@ -122,7 +122,7 @@ namespace TodoApiRestfull.Tests.Services
 
             using (var context = new TodoContext(options))
             {
-                var service = new TodoItemService(context);
+                var service = new TodoService(context);
                 var newItem = new TodoItem { Id = 3, Name = "New Task", IsComplete = false };
 
                 // Act
