@@ -4,14 +4,16 @@ Claro, te mostraré cómo configurar un proyecto de pruebas unitarias en Visual 
 
 1. **Abrir VS Code** y abrir una terminal integrada.
 
-2. **Crear la solución** y los proyectos:
+2. **Crear la solución** :
    ```sh
    cd ..
    dotnet new xunit -n TodoApiRestfull.Tests
-   dotnet sln add TodoApiRestfull/TodoApiRestfull.csproj
-   dotnet sln add TodoApiRestfull.Tests/TodoApiRestfull.Tests.csproj
    cd TodoApiRestfull.Tests
-   dotnet add reference ../../TodoApiRestfull.csproj
+   dotnet add reference ../TodoApiRestfull.csproj
+  
+   Agrega el nuevo proyecto de la solucion al projecto principal
+   ```sh
+   dotnet sln add TodoApiRestfull.Tests/TodoApiRestfull.Tests.csproj
    ```
 
 3. **Instalar paquetes NuGet necesarios**:
