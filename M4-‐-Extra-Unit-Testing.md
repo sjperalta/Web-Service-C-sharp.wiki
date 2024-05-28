@@ -11,6 +11,8 @@ Claro, te mostraré cómo configurar un proyecto de pruebas unitarias en Visual 
    cd TodoApiRestfull.Tests
    dotnet add reference ../TodoApiRestfull.csproj
    ```
+   
+   <img width="608" alt="Screenshot 2024-05-28 at 5 52 09 PM" src="https://github.com/sjperalta/Web-Service-C-sharp/assets/122115892/ebf90f70-dd5f-466f-ac0a-01e46353ccca">
 
    Agrega el nuevo proyecto de la solucion al projecto principal
    ```sh
@@ -18,6 +20,7 @@ Claro, te mostraré cómo configurar un proyecto de pruebas unitarias en Visual 
    cd TodoApiRestfull
    dotnet sln add TodoApiRestfull.Tests/TodoApiRestfull.Tests.csproj
    ```
+<img width="578" alt="Screenshot 2024-05-28 at 5 50 07 PM" src="https://github.com/sjperalta/Web-Service-C-sharp/assets/122115892/67d783c7-eeab-4c3e-b37f-aef14bec96ba">
 
 3. **Instalar paquetes NuGet necesarios**:
    ```sh
