@@ -18,7 +18,7 @@ Claro, te mostraré cómo configurar un proyecto de pruebas unitarias en Visual 
    dotnet sln add src/TodoApiRestfull/TodoApiRestfull.csproj
    dotnet sln add tests/TodoApiRestfull.Tests/TodoApiRestfull.Tests.csproj
    cd tests/TodoApiRestfull.Tests
-   dotnet add reference ../../src/TodoApiRestfull/TodoApiRestfull.csproj
+   dotnet add reference ../../TodoApiRestfull.csproj
    ```
 
 3. **Instalar paquetes NuGet necesarios**:
