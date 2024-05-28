@@ -10,9 +10,12 @@ Claro, te mostraré cómo configurar un proyecto de pruebas unitarias en Visual 
    dotnet new xunit -n TodoApiRestfull.Tests
    cd TodoApiRestfull.Tests
    dotnet add reference ../TodoApiRestfull.csproj
-  
+   ```
+
    Agrega el nuevo proyecto de la solucion al projecto principal
    ```sh
+   cd ..
+   cd TodoApiRestfull
    dotnet sln add TodoApiRestfull.Tests/TodoApiRestfull.Tests.csproj
    ```
 
