@@ -24,7 +24,7 @@ Claro, te mostraré cómo configurar un proyecto de pruebas unitarias en Visual 
 
 3. **Instalar paquetes NuGet necesarios**:
    ```sh
-   dotnet add package Moq
+   dotnet add package Moq.EntityFrameworkCore
    dotnet add package Microsoft.EntityFrameworkCore.InMemory
    ```
 
