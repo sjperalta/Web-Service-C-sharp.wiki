@@ -63,11 +63,12 @@ namespace TodoApiRestfull.Tests.Services
             new List<TodoItem>
             {
                 new TodoItem { Id = 1, Name = "Task 1", IsComplete = false },
-                new TodoItem { Id = 2, Name = "Task 2", IsComplete = true }
+                new TodoItem { Id = 2, Name = "Task 2", IsComplete = true },
+                new TodoItem { Id = 2, Name = "Task 2 test", IsComplete = true }
             };
 
         [Fact]
-        public async Task GetTodoItemsAsync_ReturnsAllItems()
+        public async Task GetTodoItemsAsync_should_return_all_items()
         {
             // Arrange
             // Act
@@ -79,7 +80,7 @@ namespace TodoApiRestfull.Tests.Services
         }
 
         [Fact]
-        public async Task GetTodoItemAsync_ReturnsCorrectItem()
+        public async Task GetTodoItemAsync_should_returns_correct_item()
         {
             // Arrange
             // Act
@@ -92,7 +93,7 @@ namespace TodoApiRestfull.Tests.Services
         }
 
         [Fact]
-        public async Task CreateTodoItemAsync_AddsNewItem()
+        public async Task CreateTodoItemAsync_should_adds_new_item()
         {
             // Arrange
             var options = new DbContextOptionsBuilder<TodoContext>()
