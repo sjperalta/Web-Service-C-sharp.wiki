@@ -37,11 +37,9 @@ Claro, te mostraré cómo configurar un proyecto de pruebas unitarias en Visual 
    - Aquí tienes ejemplos de pruebas para `GetTodoItemsAsync`, `GetTodoItemAsync` y `CreateTodoItemAsync`.
 
 ```csharp
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Moq;
+using Moq.EntityFrameworkCore;
 using TodoApiRestfull.Data;
 using TodoApiRestfull.Models;
 using TodoApiRestfull.Services;
@@ -53,32 +51,25 @@ namespace TodoApiRestfull.Tests.Services
     {
         private readonly TodoService _service;
         private readonly Mock<TodoContext> _mockContext;
-        private readonly Mock<DbSet<TodoItem>> _mockSet;
 
         public TodoItemServiceTests()
         {
             _mockContext = new Mock<TodoContext>();
-            _mockSet = new Mock<DbSet<TodoItem>>();
-
-            _mockContext.Setup(m => m.TodoItems).Returns(_mockSet.Object);
+            _mockContext.SetupGet(x => x.TodoItems).ReturnsDbSet(GenerateItems);        
             _service = new TodoService(_mockContext.Object);
         }
+
+        private IList<TodoItem> GenerateItems =>
+            new List<TodoItem>
+            {
+                new TodoItem { Id = 1, Name = "Task 1", IsComplete = false },
+                new TodoItem { Id = 2, Name = "Task 2", IsComplete = true }
+            };
 
         [Fact]
         public async Task GetTodoItemsAsync_ReturnsAllItems()
         {
             // Arrange
-            var data = new List<TodoItem>
-            {
-                new TodoItem { Id = 1, Name = "Task 1", IsComplete = false },
-                new TodoItem { Id = 2, Name = "Task 2", IsComplete = true }
-            }.AsQueryable();
-
-            _mockSet.As<IQueryable<TodoItem>>().Setup(m => m.Provider).Returns(data.Provider);
-            _mockSet.As<IQueryable<TodoItem>>().Setup(m => m.Expression).Returns(data.Expression);
-            _mockSet.As<IQueryable<TodoItem>>().Setup(m => m.ElementType).Returns(data.ElementType);
-            _mockSet.As<IQueryable<TodoItem>>().Setup(m => m.GetEnumerator()).Returns(data.GetEnumerator());
-
             // Act
             var result = await _service.GetTodoItemsAsync();
 
@@ -91,19 +82,6 @@ namespace TodoApiRestfull.Tests.Services
         public async Task GetTodoItemAsync_ReturnsCorrectItem()
         {
             // Arrange
-            var data = new List<TodoItem>
-            {
-                new TodoItem { Id = 1, Name = "Task 1", IsComplete = false },
-                new TodoItem { Id = 2, Name = "Task 2", IsComplete = true }
-            }.AsQueryable();
-
-            _mockSet.As<IQueryable<TodoItem>>().Setup(m => m.Provider).Returns(data.Provider);
-            _mockSet.As<IQueryable<TodoItem>>().Setup(m => m.Expression).Returns(data.Expression);
-            _mockSet.As<IQueryable<TodoItem>>().Setup(m => m.ElementType).Returns(data.ElementType);
-            _mockSet.As<IQueryable<TodoItem>>().Setup(m => m.GetEnumerator()).Returns(data.GetEnumerator());
-
-            _mockSet.Setup(m => m.FindAsync(1)).ReturnsAsync(data.First());
-
             // Act
             var result = await _service.GetTodoItemAsync(1);
 
