@@ -132,6 +132,8 @@ namespace TodoApiRestfull.Tests.Services
      dotnet test
      ```
 
+<img width="666" alt="Screenshot 2024-05-28 at 7 04 29 PM" src="https://github.com/sjperalta/Web-Service-C-sharp/assets/122115892/e19742b4-0e82-463a-ba30-1dce1744653a">
+
 2. **Configurar VS Code para ejecutar pruebas**:
    - Instala la extensión de prueba .NET Core Test Explorer desde el marketplace de VS Code.
    - Abre el explorador de pruebas y ejecuta las pruebas desde allí.
