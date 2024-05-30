@@ -196,6 +196,24 @@ using (var scope = app.Services.CreateScope())
 
 Para generar datos de usuarios en la base de datos vamos a utilizar un funcion especial del contexto de la base de datos  `TodoContext.cs` la funcion `OnModelCreating` permite insercion/actualizacion de registros antes antes que se pueda efectuar cualquier operacion en la db.
 
+crear la clase user en la carpeta `Models`
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace TodoApiRestfull.Models
+{
+    public class User
+    {
+        public long Id  { get; set; }
+        public string Username { get; set; } = "";
+        public string Password { get; set; } = "";
+    }
+}
+```
+
 ```csharp
  protected override void OnModelCreating(ModelBuilder modelBuilder)
  {
