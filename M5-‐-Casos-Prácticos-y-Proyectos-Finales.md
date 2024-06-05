@@ -17,7 +17,7 @@ Desarrollar un servicio web RESTful utilizando ASP.NET Core que permita gestiona
      `[POST] api/accounts/create`
      `[POST] api/transactions/deposit`
      `[POST] api/transactions/withdraw`
-   - Definir para crear usuarios.
+   - Definir seeds para crear usuarios o crear un controller de usuarios.
    - Autenticación y autorización de usuarios.
    - Reportes/Endpoints financieros básicos:
      - Balance de la cuenta por un usuario es especifico. `[GET] /api/transactions/balance/{number}`
